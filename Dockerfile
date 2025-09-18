@@ -5,7 +5,7 @@ LABEL org.opencontainers.image.title="kubectl" \
   org.opencontainers.image.source="https://ganex.com.br"
 
 # Build arguments
-ARG KUBECTL_VERSION="v1.29.0"
+ARG KUBECTL_VERSION="v1.30.0"
 ARG TARGETOS
 ARG TARGETARCH
 
