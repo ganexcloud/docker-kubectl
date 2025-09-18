@@ -1,11 +1,11 @@
-FROM alpine:3.20
+FROM alpine:3.22
 LABEL org.opencontainers.image.title="kubectl" \
   org.opencontainers.image.description="Minimal image with kubectl" \
   org.opencontainers.image.vendor="Ganex" \
   org.opencontainers.image.source="https://ganex.com.br"
 
 # Build arguments
-ARG KUBECTL_VERSION="v1.32.0"
+ARG KUBECTL_VERSION="v1.33.3"
 ARG TARGETOS
 ARG TARGETARCH
 
