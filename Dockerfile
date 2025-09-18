@@ -1,24 +1,32 @@
 FROM alpine:3.18
-MAINTAINER Ganex <suporte@ganex.com.br>
+LABEL org.opencontainers.image.title="kubectl" \
+  org.opencontainers.image.description="Minimal image with kubectl" \
+  org.opencontainers.image.vendor="Ganex" \
+  org.opencontainers.image.source="https://ganex.com.br"
 
-# Arguments
-ARG KUBECTL_VERSION="v1.27.7"
+# Build arguments
+ARG KUBECTL_VERSION="v1.28.0"
+ARG TARGETOS
+ARG TARGETARCH
 
-# Install dependecies
-RUN set -ex \
-  && apk update -qq \
-  && apk add --update ca-certificates curl jq
+# Install dependencies
+RUN set -eux; \
+  apk add --no-cache ca-certificates curl; \
+  update-ca-certificates
 
 # Install kubectl
-RUN set -ex \
-  && curl -sSL https://storage.googleapis.com/kubernetes-release/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl -o /usr/local/bin/kubectl \
-  && chmod +x /usr/local/bin/kubectl
+RUN set -eux; \
+  url_base="https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/${TARGETOS:-linux}/${TARGETARCH:-amd64}/kubectl"; \
+  curl -fsSLo /tmp/kubectl "${url_base}"; \
+  curl -fsSLo /tmp/kubectl.sha256 "${url_base}.sha256"; \
+  echo "$(cat /tmp/kubectl.sha256)  /tmp/kubectl" | sha256sum -c -; \
+  install -m 0755 /tmp/kubectl /usr/local/bin/kubectl; \
+  rm -f /tmp/kubectl /tmp/kubectl.sha256
 
 # Create a user and group used to launch processes
-RUN addgroup -g 1000 -S app \
-  && adduser -u 1000 -D -S -s /sbin/nologin -G app app
-
-# Start
+RUN addgroup -S kubectl -g 1000 && adduser -S -D -u 1000 -G kubectl -s /sbin/nologin kubectl
 USER 1000
+
+# Define the default command to run when container starts
 ENTRYPOINT [ "kubectl" ]
 CMD [ "--help" ]
